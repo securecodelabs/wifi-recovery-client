@@ -60,9 +60,12 @@ jobs:
           $hash = (Get-FileHash "dist/$asset" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $asset" | Set-Content "dist/$asset.sha256" -Encoding utf8NoBOM
       - name: Check packaged client progress against the API
-        uses: ./.github/actions/progress-compatibility
-        with:
-          executable: dist/wifi-recovery-client-${{ matrix.platform }}-amd64${{ runner.os == 'Windows' && '.exe' || '' }}
+        shell: pwsh
+        env:
+          RELEASE_PLATFORM: ${{ matrix.platform }}
+        run: |
+          $suffix = if ($IsWindows) { '.exe' } else { '' }
+          ./.github/check-progress.ps1 -Executable "dist/wifi-recovery-client-$env:RELEASE_PLATFORM-amd64$suffix"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-${{ matrix.platform }}

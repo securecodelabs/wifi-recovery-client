@@ -48,9 +48,10 @@ jobs:
           cargo +1.93.0 test --locked --test http_cli
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Check client progress against the API
-        uses: ./.github/actions/progress-compatibility
-        with:
-          executable: target/release/wifi-recovery-client${{ runner.os == 'Windows' && '.exe' || '' }}
+        shell: pwsh
+        run: |
+          $suffix = if ($IsWindows) { '.exe' } else { '' }
+          ./.github/check-progress.ps1 -Executable "./target/release/wifi-recovery-client$suffix"
   security:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
