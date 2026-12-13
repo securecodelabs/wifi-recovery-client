@@ -10,4 +10,6 @@ Linux runs `bash .github/security.sh` locally and in CI. It installs checksum-pi
 
 CI uses hosted Linux, and the CLI additionally uses hosted Windows. Workflows pin action SHAs, use minimal permissions, bound job time and retain redacted reports for seven days. Weekly checks refresh advisory results; Dependabot groups ordinary dependency changes. CPU engine integration tests do not imply GPU coverage.
 
-Only an explicit release request authorizes tags, repository publication or the manual release workflow. Ordinary builds, tests and commits are local operations. Release assets are one executable and its checksum, with source revision in release notes. Docker and deployment assets are outside scope.
+On both platforms, the candidate client reads a stored transfer record through the pinned API's status endpoint on loopback. CI checks the normal, detailed, watch, and JSON displays. The release build repeats this check with the executable copied into the package.
+
+Only an explicit release request authorizes tags, repository publication or the manual release workflow. Ordinary builds, tests and commits are local operations. The manual workflow builds both Linux and Windows amd64 executables for the requested tag. It verifies both SHA-256 manifests and checks the four uploaded assets before publishing the draft. A retry reuses matching draft assets. A published release or a mismatched draft asset stops the workflow. Docker and deployment assets are outside scope.

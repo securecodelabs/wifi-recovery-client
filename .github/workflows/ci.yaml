@@ -47,6 +47,11 @@ jobs:
           $env:WIFI_TEST_CLIENT = (Resolve-Path "./target/release/wifi-recovery-client$suffix").Path
           cargo +1.93.0 test --locked --test http_cli
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check client progress against the API
+        shell: pwsh
+        run: |
+          $suffix = if ($IsWindows) { '.exe' } else { '' }
+          ./.github/check-progress.ps1 -Executable "./target/release/wifi-recovery-client$suffix"
   security:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
@@ -62,6 +67,8 @@ jobs:
           python-version: '3.13'
       - name: Workflow, dependency, license and secret checks
         run: bash .github/security.sh
+      - name: Release integrity tests
+        run: python3 .github/test_publish_release.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
