@@ -39,7 +39,7 @@ jobs:
           SOURCE_SHA: ${{ github.sha }}
         run: |
           if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Expected vMAJOR.MINOR.PATCH' }
-          $revision = git rev-parse "$($env:RELEASE_TAG)^{commit}"
+          $revision = git rev-parse --verify "refs/tags/$($env:RELEASE_TAG)^{commit}"
           if ($LASTEXITCODE -ne 0 -or $revision -ne $env:SOURCE_SHA) { throw 'Tag does not identify this source revision' }
           rustup toolchain install 1.93.0 --profile minimal --component rustfmt --component clippy
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -59,15 +59,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $hash = (Get-FileHash "dist/$asset" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $asset" | Set-Content "dist/$asset.sha256" -Encoding utf8NoBOM
-      - name: Packaged Linux client with the real CPU service
-        if: runner.os == 'Linux'
-        run: bash .github/service-contract.sh dist/wifi-recovery-client-linux-amd64
+      - name: Check packaged client progress against the API
+        uses: ./.github/actions/progress-compatibility
+        with:
+          executable: dist/wifi-recovery-client-${{ matrix.platform }}-amd64${{ runner.os == 'Windows' && '.exe' || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-${{ matrix.platform }}
           path: dist/*
           retention-days: 7
           if-no-files-found: error
+          overwrite: true
   publish:
     needs: build
     runs-on: ubuntu-26.04
@@ -89,14 +91,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
           SOURCE_SHA: ${{ github.sha }}
-        run: |
-          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$SOURCE_SHA"
-          (cd dist && sha256sum --check wifi-recovery-client-linux-amd64.sha256 wifi-recovery-client-windows-amd64.exe.sha256)
-          printf 'Source: %s\nRust 1.93.0; Linux and Windows amd64. Executables include license notices (--licenses).\n' "$SOURCE_SHA" > release-notes.md
-          if gh release view "$RELEASE_TAG" --json isDraft > state.json 2>/dev/null; then
-            python3 -c 'import json; assert json.load(open("state.json"))["isDraft"], "Published releases are immutable"'
-          else
-            gh release create "$RELEASE_TAG" --draft --verify-tag --title "$RELEASE_TAG" --notes-file release-notes.md
-          fi
-          gh release upload "$RELEASE_TAG" dist/* --clobber
-          gh release edit "$RELEASE_TAG" --draft=false --latest
+        run: python3 .github/publish_release.py

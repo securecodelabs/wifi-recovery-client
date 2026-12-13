@@ -1,0 +1,21 @@
+name: Read-only API progress compatibility
+description: Exercise the candidate client's progress displays against a pinned API status handler.
+inputs:
+  executable:
+    description: Path to the client executable under test
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: securecodelabs/wifi-recovery-api-public
+        ref: b692a68104f067dbf86addfbe91ac00c28adf45c
+        path: .progress-api
+        persist-credentials: false
+    - shell: pwsh
+      env:
+        CANDIDATE_CLIENT: ${{ inputs.executable }}
+      run: |
+        $env:WIFI_TEST_CLIENT = (Resolve-Path -LiteralPath $env:CANDIDATE_CLIENT).Path
+        cargo +1.93.0 test --locked --manifest-path .progress-api/Cargo.toml --lib app::client_progress::client_reads_stored_progress -- --ignored --exact
