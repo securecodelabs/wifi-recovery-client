@@ -35,7 +35,7 @@ jobs:
           SOURCE_SHA: ${{ github.sha }}
         run: |
           if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Expected vMAJOR.MINOR.PATCH' }
-          $revision = git rev-parse "$($env:RELEASE_TAG)^{commit}"
+          $revision = git rev-parse --verify "refs/tags/$($env:RELEASE_TAG)^{commit}"
           if ($LASTEXITCODE -ne 0 -or $revision -ne $env:SOURCE_SHA) { throw 'Tag does not identify this source revision' }
           rustup toolchain install 1.93.0 --profile minimal --component rustfmt --component clippy
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -57,6 +57,23 @@ jobs:
           "$hash  $asset" | Set-Content "dist/$asset.sha256" -Encoding utf8NoBOM
           "Source: $($env:SOURCE_SHA)`nRust 1.93.0; $($env:RELEASE_PLATFORM) amd64. One executable with embedded license notices (--licenses)." | Set-Content dist/release-notes.md -Encoding utf8NoBOM
           "RELEASE_ASSET=$asset" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Recheck release inputs before upload
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          $tagRef = "refs/tags/$env:RELEASE_TAG"
+          $revision = git rev-parse --verify "$tagRef^{commit}"
+          if ($LASTEXITCODE -ne 0 -or $revision -cne $env:SOURCE_SHA) { throw 'Tag differs from the tested revision' }
+          $tagObject = git rev-parse --verify $tagRef
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot read local release tag' }
+          $remote = git ls-remote --exit-code --refs origin $tagRef
+          if ($LASTEXITCODE -ne 0 -or $remote -cne "$tagObject`t$tagRef") { throw 'Remote release tag changed or is unavailable' }
+          $assetPath = Join-Path dist $env:RELEASE_ASSET
+          $hash = (Get-FileHash -LiteralPath $assetPath -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant()
+          $manifest = @(Get-Content -LiteralPath "$assetPath.sha256" -ErrorAction Stop)
+          if ($manifest.Count -ne 1 -or $manifest[0] -cne "$hash  $env:RELEASE_ASSET") { throw 'Checksum must match the exact release asset and its name' }
       - name: Publish executable and checksum
         shell: pwsh
         env:
