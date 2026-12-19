@@ -139,8 +139,8 @@ wifi-recovery-client preview --mode mask --mask '?H{10}'
 
 `{n}` repeats the preceding charset exactly; `{min,max}` uses every length in the
 inclusive range, including zero and leading zeros. `?d{0,4}` gives 11,111 raw
-positions per word; use `--mode prepend` for prefixes. Bounds must be 0â€“63, and
-the final password must be 8â€“63 bytes. Built-in and custom charset tokens support
+positions per word; use `--mode prepend` for prefixes. Bounds must be 0–63, and
+the final password must be 8–63 bytes. Built-in and custom charset tokens support
 repetition; literals do not. `?{` and `?}` escape literal braces. Each source
 expands by total length, then left-to-right counts for ties, then rightmost
 position fastest. Limits: 10,000 expanded masks and a 64-bit total keyspace.
@@ -159,7 +159,7 @@ This tries `Home` plus four, five and six digits in ascending length order:
 Preview reports raw/valid counts and resolved ranges; status/watch display those ranges.
 Resume continues across length boundaries using the original stored settings.
 
-Bounds require `--increment` and must be ordered within 8â€“63 bytes (0â€“63 for hybrids). The minimum
+Bounds require `--increment` and must be ordered within 8–63 bytes (0–63 for hybrids). The minimum
 defaults to 8 and the maximum to the pattern's length; a larger maximum is
 capped there. Each shorter search uses a prefix of the supplied pattern,
 including literal bytes. UTF-8 literals can be split at byte boundaries. The
@@ -233,7 +233,7 @@ Applicable recovery options on both `preview` and `submit`: ordered repeatable `
 
 Use `resume JOB_ID` with optional execution/budget overrides. Inputs, source order, masks, character sets, nonce policy and kernel content remain immutable. Each attempt saves its actual settings. Backend changes clear inapplicable prior tuning. `--details` includes accepted settings and attempt settings. Standalone engine diagnostics/benchmarks are not remote commands. See the [API option mapping](https://github.com/securecodelabs/wifi-recovery-api/blob/main/docs/contract.md).
 
-Hybrid increment bounds describe mask bytes; minimum 0 includes the original word, minimum 1 is the default. Maximum defaults to each supplied mask length. `?d?d?d?d` with 0â€“4 produces 11,111 raw positions per word, including leading zeros. Word length is filtered only after combination (8â€“63 password bytes). Raw positions and actual tested candidates are separate; offsets never inflate completed work.
+Hybrid increment bounds describe mask bytes; minimum 0 includes the original word, minimum 1 is the default. Maximum defaults to each supplied mask length. `?d?d?d?d` with 0–4 produces 11,111 raw positions per word, including leading zeros. Word length is filtered only after combination (8–63 password bytes). Raw positions and actual tested candidates are separate; offsets never inflate completed work.
 
 ## Build and test
 
