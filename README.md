@@ -4,7 +4,7 @@ Version **0.6.0**. See the [matched v2 releases, examples and upgrade procedure]
 
 A Rust command-line client for HTTP contract v2 of `wifi-recovery-api`. It submits explicit PCAPNG/PCAP/HC22000 wordlist, mask, append and prepend searches, monitors jobs and Linux/AMD resources, stops and resumes work, and exports verified results. There are no login or token commands and no full-screen TUI.
 
-The product is one executable, `wifi-recovery-client` (Windows: `.exe`). There are no Docker files, images, installers or service definitions. Download the Windows or Linux amd64 executable and checksum from [GitHub Releases](https://github.com/securecodelabs/wifi-recovery-client-public/releases), or build the same source with Cargo.
+The product is one executable, `wifi-recovery-client` (Windows: `.exe`). There are no Docker files, images, installers or service definitions. Download the Windows or Linux amd64 executable and checksum from [GitHub Releases](https://github.com/securecodelabs/wifi-recovery-client/releases), or build the same source with Cargo.
 
 ## Commands
 
@@ -231,7 +231,7 @@ One library operation is allowed only with recovery idle. It rejects new admissi
 
 Applicable recovery options on both `preview` and `submit`: ordered repeatable `--wordlist-id`, `--mask`, `--mask-file`; `--wordlist-format`; `--charset1` through `--charset4`; increment bounds; `--candidate-offset`, `--candidate-limit`, `--time-limit`; `--nonce-error-corrections`; `--backend`, `--device-index`, `--cpu-threads`, `--batch-size`, `--workgroup-size`, `--pbkdf2-chunk-size`, `--kernel-file`, `--allow-software-vulkan[=true|false]`, and `--progress-interval`. `preview --input FILE` also validates input. Mask/kernel uploads are limited to 1 MiB each, subject to lower server limits.
 
-Use `resume JOB_ID` with optional execution/budget overrides. Inputs, source order, masks, character sets, nonce policy and kernel content remain immutable. Each attempt saves its actual settings. Backend changes clear inapplicable prior tuning. `--details` includes accepted settings and attempt settings. Standalone engine diagnostics/benchmarks are not remote commands. See the [API option mapping](https://github.com/securecodelabs/wifi-recovery-api-public/blob/main/docs/contract.md).
+Use `resume JOB_ID` with optional execution/budget overrides. Inputs, source order, masks, character sets, nonce policy and kernel content remain immutable. Each attempt saves its actual settings. Backend changes clear inapplicable prior tuning. `--details` includes accepted settings and attempt settings. Standalone engine diagnostics/benchmarks are not remote commands. See the [API option mapping](https://github.com/securecodelabs/wifi-recovery-api/blob/main/docs/contract.md).
 
 Hybrid increment bounds describe mask bytes; minimum 0 includes the original word, minimum 1 is the default. Maximum defaults to each supplied mask length. `?d?d?d?d` with 0â€“4 produces 11,111 raw positions per word, including leading zeros. Word length is filtered only after combination (8â€“63 password bytes). Raw positions and actual tested candidates are separate; offsets never inflate completed work.
 
