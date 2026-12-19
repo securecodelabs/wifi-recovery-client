@@ -5,7 +5,7 @@ $api = Join-Path $env:RUNNER_TEMP 'progress-api'
 $revision = '30cbb88c3bec3c5be6ed2ab42c1e08cf503f3904'
 git init --quiet $api
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-git -C $api fetch --quiet --depth=1 https://github.com/securecodelabs/wifi-recovery-api-public.git $revision
+git -C $api fetch --quiet --depth=1 https://github.com/securecodelabs/wifi-recovery-api.git $revision
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 git -C $api checkout --quiet --detach $revision
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
